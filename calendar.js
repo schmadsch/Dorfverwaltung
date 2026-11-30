@@ -5,7 +5,7 @@ const dayfmt=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Berlin",year:"num
 const timefmt=new Intl.DateTimeFormat("de-DE",{timeZone:"Europe/Berlin",hour:"2-digit",minute:"2-digit"});
 const day=d=>dayfmt.format(new Date(d));
 const today=day(new Date());const horizon=new Date(today+"T12:00:00Z");horizon.setUTCFullYear(horizon.getUTCFullYear()+1);const lastDay=horizon.toISOString().slice(0,10);const firstMonth=today.slice(0,7),lastMonth=lastDay.slice(0,7);
-let events=[],locations=[],categories=[],mode="list",month=day(new Date()).slice(0,7);
+let events=[],locations=[],categories=[],mode="month",month=day(new Date()).slice(0,7);
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 const lookup=(arr,id)=>arr.find(x=>String(x.id)===String(id));
 function card(e){const n=node("article","","event-card");const c=lookup(categories,e.category_id);n.style.borderLeftColor=/^#[0-9a-f]{6}$/i.test(c?.color||"")?c.color:"#64748b";n.append(node("small",[lookup(locations,e.location_id)?.name,c?.name].filter(Boolean).join(" · ")),node("h3",e.title),node("p",fmt.format(new Date(e.start_at))+" · "+(e.all_day?"Ganztägig":timefmt.format(new Date(e.start_at))+" Uhr")));if(e.venue)n.append(node("p",e.venue));if(e.organizer)n.append(node("p",e.organizer));if(e.description){const d=node("details");d.append(node("summary","Weitere Informationen"),node("p",e.description));n.append(d);}return n;}

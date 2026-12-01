@@ -328,7 +328,8 @@
                     </p>
                     <span class="status">Ressourcenbuchung öffnen</span></a>
 
-                <a class="tile" id="administration-tile" hidden style="display:none" href="admin.html">
+                <a class="tile" id="booking-management-tile" hidden style="display:none" href="resources.html?mode=manage"><div class="tile-icon">📋</div><h3>Buchungsverwaltung</h3><p>Buchungen annehmen oder ablehnen.</p></a>
+<a class="tile" id="administration-tile" hidden style="display:none" href="admin.html">
                     <div class="tile-icon">⚙️</div>
                     <h3>Administration</h3>
                     <p>
@@ -361,7 +362,7 @@
     </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script><script src="calendar.js"></script><script>
-(()=>{const b=document.getElementById("session-button");let signedIn=false,version=0;async function render(session){const v=++version,t=document.getElementById("inventory-tile"),a=document.getElementById("administration-tile");for(const tile of [t,a]){tile.hidden=true;tile.style.display="none";}signedIn=!!session;b.textContent=signedIn?"Abmelden":"Anmelden";b.href=signedIn?"#":"resources.html?mode=booking";if(session){const {data,error}=await db.from("profiles").select("role,active").eq("id",session.user.id).single();if(v===version&&!error&&data.active&&data.role==="admin"){for(const tile of [t,a]){tile.hidden=false;tile.style.display="";}}}}db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>render(session),0)});db.auth.getSession().then(({data,error})=>{if(!error)render(data.session)});window.addEventListener("pageshow",()=>db.auth.getSession().then(({data,error})=>{if(!error)render(data.session)}));b.addEventListener("click",async e=>{if(!signedIn)return;e.preventDefault();const {error}=await db.auth.signOut();if(error){alert("Abmeldung fehlgeschlagen: "+error.message);return;}render(null);});})();
+(()=>{const b=document.getElementById("session-button");let signedIn=false,version=0;async function render(session){const v=++version,t=document.getElementById("inventory-tile"),a=document.getElementById("administration-tile");const m=document.getElementById("booking-management-tile");for(const tile of [t,a,m]){tile.hidden=true;tile.style.display="none";}signedIn=!!session;b.textContent=signedIn?"Abmelden":"Anmelden";b.href=signedIn?"#":"resources.html?mode=booking";if(session){const {data,error}=await db.from("profiles").select("role,active").eq("id",session.user.id).single();if(v===version&&!error&&data.active&&data.role==="admin"){for(const tile of [t,a,m]){tile.hidden=false;tile.style.display="";}}else if(v===version&&!error&&data.active){const {data:contacts}=await db.from("resource_contacts").select("id").eq("profile_id",session.user.id).eq("active",true);if(contacts?.length){const {data:stocks}=await db.from("resource_stocks").select("id").in("manager_id",contacts.map(c=>c.id)).limit(1);if(v===version&&stocks?.length){m.hidden=false;m.style.display="";}}}}}db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>render(session),0)});db.auth.getSession().then(({data,error})=>{if(!error)render(data.session)});window.addEventListener("pageshow",()=>db.auth.getSession().then(({data,error})=>{if(!error)render(data.session)}));b.addEventListener("click",async e=>{if(!signedIn)return;e.preventDefault();const {error}=await db.auth.signOut();if(error){alert("Abmeldung fehlgeschlagen: "+error.message);return;}render(null);});})();
 </script></body>
 
 </html>

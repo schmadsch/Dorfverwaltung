@@ -250,7 +250,7 @@
                 </p>
             </div>
 
-            <a id="session-button" class="login-button" href="resources.html">Anmelden</a>
+            <a id="session-button" class="login-button" href="resources.html?mode=booking">Anmelden</a>
 
         </div>
     </header>
@@ -310,7 +310,7 @@
                     </p>
                     <span class="status">Terminverwaltung öffnen</span></a>
 
-                <a class="tile" href="resources.html">
+                <a class="tile" id="inventory-tile" hidden style="display:none" href="resources.html">
                     <div class="tile-icon">📦</div>
                     <h3>Inventarverwaltung</h3>
                     <p>
@@ -361,7 +361,7 @@
     </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script><script src="calendar.js"></script><script>
-(()=>{const b=document.getElementById("session-button");let signedIn=false;function render(session){signedIn=!!session;b.textContent=signedIn?"Abmelden":"Anmelden";b.href=signedIn?"#":"resources.html";}db.auth.onAuthStateChange((_event,session)=>render(session));db.auth.getSession().then(({data,error})=>{if(!error)render(data.session)});window.addEventListener("pageshow",()=>db.auth.getSession().then(({data,error})=>{if(!error)render(data.session)}));b.addEventListener("click",async e=>{if(!signedIn)return;e.preventDefault();const {error}=await db.auth.signOut();if(error){alert("Abmeldung fehlgeschlagen: "+error.message);return;}render(null);});})();
+(()=>{const b=document.getElementById("session-button");let signedIn=false,version=0;async function render(session){const v=++version,t=document.getElementById("inventory-tile");t.hidden=true;t.style.display="none";signedIn=!!session;b.textContent=signedIn?"Abmelden":"Anmelden";b.href=signedIn?"#":"resources.html?mode=booking";if(session){const {data,error}=await db.from("profiles").select("role,active").eq("id",session.user.id).single();if(v===version&&!error&&data.active&&data.role==="admin"){t.hidden=false;t.style.display="";}}}db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>render(session),0)});db.auth.getSession().then(({data,error})=>{if(!error)render(data.session)});window.addEventListener("pageshow",()=>db.auth.getSession().then(({data,error})=>{if(!error)render(data.session)}));b.addEventListener("click",async e=>{if(!signedIn)return;e.preventDefault();const {error}=await db.auth.signOut();if(error){alert("Abmeldung fehlgeschlagen: "+error.message);return;}render(null);});})();
 </script></body>
 
 </html>
